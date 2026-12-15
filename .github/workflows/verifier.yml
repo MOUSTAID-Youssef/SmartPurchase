@@ -1,0 +1,38 @@
+name: Vérifier SmartPurchase
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'train_model.py'
+      - 'app.py'
+      - 'requirements.txt'
+      - 'data/*.csv'
+      - 'notebooks/*.ipynb'
+      - 'tests/*.py'
+      - '.github/workflows/verifier.yml'
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Préparer l'environnement
+        run: python -m pip install -q -r requirements.txt nbclient ipykernel
+      - name: Entraîner et mesurer
+        run: python train_model.py
+      - name: Tester le notebook et l'application
+        if: hashFiles('tests/verifier.py') != ''
+        run: python tests/verifier.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartPurchase-resultats
+          path: |
+            outputs/
+            notebooks/SmartPurchase.ipynb
