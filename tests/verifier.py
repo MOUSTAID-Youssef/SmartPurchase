@@ -33,6 +33,7 @@ chemin = racine / "notebooks" / "SmartPurchase.ipynb"
 nb = nbformat.read(chemin, as_version=4)
 nbformat.validate(nb)
 NotebookClient(nb, timeout=120, kernel_name="python3").execute(cwd=str(chemin.parent))
+assert sum("image/png" in o.get("data", {}) for c in nb.cells for o in c.get("outputs", [])) == 6
 nbformat.write(nb, chemin)
 for nom, table in zip(cibles, reference):
     pd.testing.assert_frame_equal(pd.read_csv(racine / "outputs" / nom), table)
