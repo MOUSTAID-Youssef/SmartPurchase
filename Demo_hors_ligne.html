@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartPurchase | Démonstration hors ligne</title>
+<style>
+*{box-sizing:border-box}body{background:#ecf4f3;color:#123246;font:17px/1.5 "Segoe UI",Arial,sans-serif;margin:0}
+main{margin:auto;padding:clamp(16px,4vw,46px);max-width:1040px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;color:#146c64}
+h1{letter-spacing:-1.6px;font-size:clamp(32px,5vw,45px);margin:0;color:#123246}h2{font-size:21px;margin:0 0 15px}p{margin:9px 0 20px}
+section{background:white;border-radius:16px;padding:clamp(16px,3.6vw,34px);margin:18px 0}
+label{display:block;font-weight:600}select,button{font:inherit;color:inherit;background:white;border:1px solid #91aaa9;padding:11px 14px;border-radius:9px;cursor:pointer;max-width:100%}
+select{width:100%;margin:8px 0 15px}button:hover{background:#edf7f5}button.primary{background:#046a60;color:white;border-color:#046a60;font-weight:600}
+#links{display:flex;gap:9px;flex-wrap:wrap;font-size:15px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin:28px 0}
+strong{font-size:clamp(26px,4vw,42px);font-weight:650;display:block;line-height:1.25}progress{appearance:none;width:100%;height:13px;border:0;border-radius:8px;overflow:hidden;accent-color:currentColor;background:#e5edf0}
+progress::-webkit-progress-bar{background:#e5edf0}progress::-webkit-progress-value{background:currentColor}article:first-child,article:first-child progress{color:#3158a2}article:last-child,article:last-child progress{color:#08796c}small{display:block;color:#4f6774;font-size:15px}
+#reponse{border-left:4px solid #08796c;padding:7px 16px;margin:15px 0 0;background:#f0f8f6}#reponse p{margin:3px}
+details{margin:12px 0}summary{cursor:pointer;font-weight:600}table{width:100%;border-collapse:collapse;font-size:16px;margin:18px 0}td,th{text-align:right;padding:8px 0;border-bottom:1px solid #dbe7e8}td:first-child,th:first-child{text-align:left}
+@media(max-width:570px){.pair{grid-template-columns:1fr;gap:19px}h2{margin:0;font-size:19px}table{font-size:14px}}
+</style></head>
+<body><main><header><h1>SmartPurchase</h1><b>EST Casablanca / DAIA</b></header>
+<p>Retrouvera-t-on l’achat ? Comparons les prédictions déjà calculées sur les 80 profils du test.</p>
+<section><label for="profil">Choisir un profil du test</label><select id="profil"></select>
+<div id="links"><button data-id="97">28 ans et 123 000</button><button data-id="209">46 ans et 22 000</button><button data-id="1">35 ans et 20 000</button></div>
+<div class="pair"><article><h2>Régression logistique</h2><small>Probabilité d’achat</small><strong id="log"></strong><progress max="1" id="p0" aria-label="Probabilité selon la régression"></progress><div id="c0"></div></article>
+<article><h2>Arbre de décision</h2><small>Probabilité d’achat</small><strong id="arb"></strong><progress max="1" id="p1" aria-label="Probabilité selon l’arbre"></progress><div id="c1"></div></article></div>
+<button class="primary" id="reveler">Révéler la réponse réelle</button>
+<div id="reponse" hidden aria-live="polite"></div></section>
+<section><details><summary>Résultats sur les 80 profils</summary>
+<table><thead><tr><th>Indicateur</th><th>Régression</th><th>Arbre</th></tr></thead><tbody id="scores"></tbody></table>
+<p>L’arbre retrouve 26 acheteurs sur 29. La régression en retrouve 19 et réduit le nombre de fausses alertes de 6 à 3.</p></details>
+<small>Mode hors ligne. Ces résultats proviennent du fichier predictions_test.csv. Pour saisir un nouveau profil, lancez l’application Streamlit. Les montants gardent l’unité du fichier source.</small></section></main>
+<script>
+const rows=[[331.0,48.0,119000.0,1.0,1.0,1.0,0.9438358669308813,0.8809523809523809],[92.0,26.0,15000.0,0.0,0.0,0.0,0.004498716203463135,0.0],[1.0,35.0,20000.0,0.0,0.0,0.0,0.03295547632759501,0.0],[234.0,38.0,112000.0,0.0,1.0,1.0,0.6283536802316578,0.8780487804878049],[136.0,20.0,82000.0,0.0,0.0,0.0,0.014331242004763193,0.0],[356.0,54.0,70000.0,1.0,1.0,1.0,0.9086176524714932,0.5294117647058824],[122.0,40.0,75000.0,0.0,0.0,0.0,0.40397698542850496,0.08771929824561403],[223.0,60.0,102000.0,1.0,1.0,1.0,0.9907060416047708,0.8809523809523809],[64.0,59.0,83000.0,0.0,1.0,1.0,0.9777931723577546,0.8809523809523809],[398.0,36.0,33000.0,0.0,0.0,0.0,0.06241372962297463,0.0],[257.0,40.0,57000.0,0.0,0.0,0.0,0.26256187848461493,0.08771929824561403],[344.0,47.0,105000.0,1.0,1.0,1.0,0.8924817164354542,0.8809523809523809],[16.0,47.0,25000.0,1.0,0.0,1.0,0.32193951958449685,1.0],[298.0,45.0,79000.0,0.0,1.0,1.0,0.6850802052482065,0.8809523809523809],[97.0,28.0,123000.0,1.0,0.0,1.0,0.24460819911377485,0.8780487804878049],[89.0,35.0,50000.0,0.0,0.0,0.0,0.0906165169705924,0.0],[152.0,31.0,76000.0,0.0,0.0,0.0,0.10022768635653014,0.0],[209.0,46.0,22000.0,0.0,0.0,1.0,0.25792448904261,1.0],[322.0,41.0,52000.0,0.0,0.0,0.0,0.2675858198905751,0.08771929824561403],[227.0,56.0,133000.0,1.0,1.0,1.0,0.9930311548647852,0.8809523809523809],[34.0,27.0,90000.0,0.0,0.0,1.0,0.07499020097317399,0.8780487804878049],[378.0,41.0,87000.0,1.0,1.0,0.0,0.5609151558463212,0.08771929824561403],[200.0,35.0,39000.0,0.0,0.0,0.0,0.06300004241233519,0.0],[382.0,44.0,139000.0,1.0,1.0,1.0,0.9381104110948292,0.8780487804878049],[80.0,30.0,80000.0,0.0,0.0,0.0,0.09481153669449446,0.0],[357.0,41.0,72000.0,0.0,0.0,0.0,0.4276118725997248,0.08771929824561403],[232.0,40.0,107000.0,1.0,1.0,1.0,0.6803902454095037,0.8780487804878049],[23.0,45.0,22000.0,1.0,0.0,1.0,0.22073301465769693,1.0],[127.0,26.0,32000.0,0.0,0.0,0.0,0.008232119766584927,0.0],[300.0,58.0,38000.0,1.0,1.0,1.0,0.8777021270312851,1.0],[279.0,50.0,36000.0,1.0,1.0,1.0,0.5652241383196809,1.0],[225.0,37.0,53000.0,0.0,0.0,0.0,0.14312136195946423,0.08771929824561403],[399.0,49.0,36000.0,1.0,1.0,1.0,0.5144399928604311,1.0],[228.0,40.0,72000.0,0.0,0.0,0.0,0.378430088674337,0.08771929824561403],[74.0,32.0,18000.0,0.0,0.0,0.0,0.016882275605727748,0.0],[297.0,43.0,112000.0,1.0,1.0,1.0,0.8246592364976001,0.8780487804878049],[211.0,52.0,150000.0,1.0,1.0,1.0,0.991412802727609,0.8809523809523809],[73.0,33.0,113000.0,0.0,0.0,1.0,0.38647528189373503,0.8780487804878049],[288.0,41.0,79000.0,0.0,0.0,0.0,0.4896902627834426,0.08771929824561403],[25.0,47.0,20000.0,1.0,0.0,1.0,0.2842048164774543,1.0],[142.0,35.0,59000.0,0.0,0.0,0.0,0.12086721945320802,0.0],[107.0,27.0,89000.0,0.0,0.0,0.0,0.0725466896999081,0.0],[224.0,35.0,60000.0,0.0,0.0,0.0,0.12471939658626127,0.0],[70.0,25.0,80000.0,0.0,0.0,0.0,0.03628712242235113,0.0],[256.0,41.0,72000.0,0.0,0.0,0.0,0.4276118725997248,0.08771929824561403],[17.0,45.0,26000.0,1.0,0.0,1.0,0.2463195254007065,1.0],[174.0,34.0,72000.0,0.0,0.0,0.0,0.1513680704837511,0.0],[21.0,47.0,49000.0,1.0,1.0,1.0,0.52834272978248,0.5294117647058824],[108.0,26.0,86000.0,0.0,0.0,0.0,0.05416037581280778,0.0],[349.0,38.0,61000.0,0.0,0.0,0.0,0.21435595130503007,0.08771929824561403],[381.0,48.0,33000.0,1.0,0.0,1.0,0.4368059201287071,1.0],[15.0,29.0,80000.0,0.0,0.0,0.0,0.0786474349921742,0.0],[186.0,20.0,82000.0,0.0,0.0,0.0,0.014331242004763193,0.0],[338.0,38.0,55000.0,0.0,0.0,0.0,0.18042699968786735,0.08771929824561403],[119.0,41.0,59000.0,0.0,0.0,0.0,0.319395925350791,0.08771929824561403],[276.0,38.0,71000.0,0.0,0.0,0.0,0.2806552600356827,0.08771929824561403],[123.0,35.0,53000.0,0.0,0.0,0.0,0.09985518186226953,0.0],[315.0,39.0,75000.0,1.0,0.0,0.0,0.35582370211945796,0.08771929824561403],[195.0,34.0,43000.0,0.0,0.0,0.0,0.05946266970733003,0.0],[358.0,40.0,71000.0,1.0,0.0,0.0,0.3700546745325539,0.08771929824561403],[183.0,33.0,43000.0,0.0,0.0,0.0,0.04899885639868867,0.0],[366.0,58.0,47000.0,1.0,1.0,1.0,0.9082735345788848,0.5294117647058824],[372.0,39.0,73000.0,0.0,0.0,0.0,0.33960218807997294,0.08771929824561403],[343.0,47.0,51000.0,1.0,1.0,1.0,0.5461242497336489,0.5294117647058824],[26.0,49.0,28000.0,1.0,0.0,1.0,0.4431603243552064,1.0],[52.0,29.0,83000.0,0.0,0.0,0.0,0.0867822628048986,0.0],[267.0,37.0,74000.0,0.0,0.0,0.0,0.2614330279038817,0.08771929824561403],[112.0,38.0,61000.0,0.0,0.0,0.0,0.21435595130503007,0.08771929824561403],[35.0,35.0,27000.0,0.0,0.0,0.0,0.041937583509688646,0.0],[243.0,56.0,104000.0,1.0,1.0,1.0,0.9805853361897703,0.8809523809523809],[176.0,35.0,47000.0,0.0,0.0,0.0,0.08215460615917905,0.0],[66.0,24.0,19000.0,0.0,0.0,0.0,0.0034510325085678846,0.0],[68.0,22.0,63000.0,0.0,0.0,0.0,0.0109740591584562,0.0],[390.0,48.0,33000.0,1.0,0.0,1.0,0.4368059201287071,1.0],[380.0,42.0,64000.0,0.0,0.0,0.0,0.40779036130358054,0.08771929824561403],[393.0,60.0,42000.0,1.0,1.0,1.0,0.9257481742700824,0.5294117647058824],[151.0,41.0,45000.0,0.0,0.0,0.0,0.22144551420099154,0.08771929824561403],[126.0,42.0,65000.0,0.0,0.0,0.0,0.41645522144119135,0.08771929824561403],[265.0,42.0,108000.0,1.0,1.0,1.0,0.7686248120899366,0.8780487804878049],[286.0,37.0,62000.0,0.0,0.0,0.0,0.18728996925000366,0.08771929824561403]];
+const elem=id=>document.getElementById(id),sel=elem('profil');
+const fmt=x=>x.toLocaleString('fr-FR'),pct=x=>x.toLocaleString('fr-FR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+rows.sort((a,b)=>a[0]-b[0]);
+for(const [i,age,sal] of rows) sel.add(new Option('Index '+i+' / '+age+' ans / '+fmt(sal)+' unités',i));
+function afficher(id){
+ sel.value=id;
+ const r=rows.find(x=>x[0]===Number(id));elem('reponse').hidden=true;elem('reveler').hidden=false;
+ for(let k=0;k<2;k++){elem(k?'arb':'log').textContent=pct(r[6+k]);elem('p'+k).value=r[6+k];elem('c'+k).textContent=r[4+k]?'Achat probable':'Non-achat probable'}
+ elem('reveler').onclick=()=>{
+ const sens=n=>n===r[3]?'réponse correcte':n?'fausse alerte':'achat manqué';
+ elem('reponse').textContent=(r[3]?'Achat réel. ':'Aucun achat. ')+'Régression, '+sens(r[4])+'. Arbre, '+sens(r[5])+'. '+(r[0]===209?'Les 27 exemples de la feuille avaient acheté. Ce client montre pourquoi 100 % ne garantit rien.':r[0]===97?'La feuille de l’arbre contient 36 achats sur 41 observations.':'');
+ elem('reponse').hidden=false;elem('reveler').hidden=true};
+}
+sel.onchange=()=>afficher(sel.value);document.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>afficher(x.dataset.id));
+afficher(97);
+function stats(k){
+ const count=(y,p)=>rows.filter(r=>r[3]===y&&r[k]===p).length;
+ const a=count(0,0),b=count(0,1),c=count(1,0),d=count(1,1);
+ return [(a+d)/rows.length,d/(b+d),d/(c+d),a/(a+b),2*d/(2*d+b+c)];
+}
+['Exactitude','Précision','Rappel','Spécificité','F1-score'].forEach((n,i)=>{
+ const tr=elem('scores').insertRow();for(const v of [n,pct(stats(4)[i]),pct(stats(5)[i])])tr.insertCell().textContent=v;
+});
+</script></body></html>
