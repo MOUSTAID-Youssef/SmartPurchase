@@ -36,3 +36,23 @@ jobs:
           path: |
             outputs/
             notebooks/SmartPurchase.ipynb
+
+      - name: Récupérer la version exécutée et les figures pour le dossier de présentation
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64, zlib, json
+          nb=json.loads(Path("notebooks/SmartPurchase.ipynb").read_text())
+          for cell in nb["cells"]:
+              for out in cell.get("outputs",[]):
+                  if "image/png" in out.get("data",{}):
+                      out["data"]["image/png"]="FIGURE"
+          def transfer(tag,data):
+              s=base64.b64encode(zlib.compress(data,9)).decode()
+              for i in range(0,len(s),5000):
+                  print('SPFILE',tag,i,s[i:i+5000])
+          transfer('notebook',json.dumps(nb).encode())
+          for file in sorted(Path("outputs").glob("*")):
+              if file.suffix in [".png",".csv"]:
+                  transfer(file.name,file.read_bytes())
+          PY
