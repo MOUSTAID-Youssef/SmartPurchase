@@ -19,13 +19,13 @@ with simulation:
     age_min, age_max = int(X_train.Age.min()), int(X_train.Age.max())
     sal_min, sal_max = int(X_train.EstimatedSalary.min()), int(X_train.EstimatedSalary.max())
     st.subheader("Profil du client")
-    st.caption("Les bornes viennent des 320 profils d’entraînement. La devise du salaire est inconnue.")
+    st.caption("Les bornes viennent des 320 profils d’entraînement. Hypothèse de démonstration : salaire annuel en USD (devise et période inconnues).")
     with st.form("profil"):
         gauche, droite = st.columns(2)
         age = gauche.number_input("Âge en années", age_min, age_max, 28, 1,
                                   help=f"De {age_min} à {age_max} ans")
-        salaire = droite.number_input("Salaire estimé", sal_min, sal_max, 123000, 1000)
-        st.caption(f"Plages admises · {age_min} à {age_max} ans · {sal_min:,} à {sal_max:,} unités".replace(",", " "))
+        salaire = droite.number_input("Salaire annuel estimé (USD)", sal_min, sal_max, 123000, 1000)
+        st.caption(f"Plages admises · {age_min} à {age_max} ans · {sal_min:,} à {sal_max:,} $ / an".replace(",", " "))
         lancer = st.form_submit_button("Comparer les prédictions", type="primary", width="stretch")
     if lancer:
         try:
@@ -33,7 +33,7 @@ with simulation:
         except ValueError as erreur:
             st.error(str(erreur))
         else:
-            st.caption(f"Dernier calcul · {age} ans · {salaire:,} unités".replace(",", " "))
+            st.caption(f"Dernier calcul · {age} ans · {salaire:,} $ / an".replace(",", " "))
             for zone, (nom, (classe, proba)) in zip(st.columns(2), resultats.items()):
                 with zone:
                     st.markdown(f"**{nom}**")
@@ -42,7 +42,7 @@ with simulation:
                     st.progress(proba)
             st.info("Même à 100 %, une estimation peut être fausse. Dans l’arbre, ce chiffre décrit les profils d’entraînement de la feuille.")
     else:
-        st.caption("Autres exemples du test · 35 ans et 20 000 unités, ou 46 ans et 22 000 unités.")
+        st.caption("Autres exemples du test · 35 ans et 20 000 $, ou 46 ans et 22 000 $.")
 
 with bilan:
     st.subheader("80 profils de test")
@@ -62,19 +62,19 @@ with bilan:
 with donnees:
     st.subheader("Social Network Ads")
     st.write("400 profils, dont 143 achats. Chaque ligne associe un âge et un salaire estimé à une décision connue.")
-    st.table(df[["Age", "EstimatedSalary", "Purchased"]].head())
+    st.table(df[["Age", "EstimatedSalary", "Purchased"]].head().rename(columns={"EstimatedSalary": "Salaire annuel (USD)"}))
     st.write("Purchased vaut 1 en cas d’achat et 0 sinon. L’identifiant et le genre ne servent pas à prédire.")
-    st.write("Les 400 identifiants sont différents. Aucune valeur ne manque. Le caractère réel ou simulé des profils et l’unité monétaire ne sont pas documentés.")
+    st.write("Les 400 identifiants sont différents. Aucune valeur ne manque. Le caractère réel ou simulé des profils et la devise et la période du salaire ne sont pas documentés.")
     st.markdown("[Consulter le fichier public sur GitHub](https://github.com/dsrscientist/dataset1/blob/master/Social_Network_Ads.csv)")
 
 with regles:
     st.subheader("Trois questions au maximum")
     st.write("Commencez en haut. Allez à gauche si la condition est vraie, à droite sinon.")
     fig, ax = plt.subplots(figsize=(16, 7))
-    plot_tree(arbre, feature_names=["Âge", "Salaire"], class_names=["Non", "Oui"],
+    plot_tree(arbre, feature_names=["Âge", "Salaire (USD)"], class_names=["Non", "Oui"],
               impurity=False, filled=True, rounded=True, fontsize=11, ax=ax)
     fig.tight_layout()
     st.pyplot(fig)
     plt.close(fig)
     st.caption("samples = effectif. value = [non-achats, achats]. class = réponse majoritaire.")
-    st.write("À 28 ans et 123 000 unités, suivez les conditions âge ≤ 44,5, salaire > 89 500 et âge > 26,5. La feuille contient 36 achats sur 41 profils.")
+    st.write("À 28 ans et 123 000 $, suivez les conditions âge ≤ 44,5, salaire > 89 500 $ et âge > 26,5. La feuille contient 36 achats sur 41 profils.")
