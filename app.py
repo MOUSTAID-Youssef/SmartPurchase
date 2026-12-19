@@ -25,7 +25,7 @@ with simulation:
         age = gauche.number_input("Âge en années", age_min, age_max, 28, 1,
                                   help=f"De {age_min} à {age_max} ans")
         salaire = droite.number_input("Salaire annuel estimé (USD)", sal_min, sal_max, 123000, 1000)
-        st.caption(f"Plages admises · {age_min} à {age_max} ans · {sal_min:,} à {sal_max:,} $ / an".replace(",", " "))
+        st.caption(f"Plages admises · {age_min} à {age_max} ans · {sal_min:,} à {sal_max:,} \\$ / an".replace(",", " "))
         lancer = st.form_submit_button("Comparer les prédictions", type="primary", width="stretch")
     if lancer:
         try:
@@ -33,7 +33,7 @@ with simulation:
         except ValueError as erreur:
             st.error(str(erreur))
         else:
-            st.caption(f"Dernier calcul · {age} ans · {salaire:,} $ / an".replace(",", " "))
+            st.caption(f"Dernier calcul · {age} ans · {salaire:,} \\$ / an".replace(",", " "))
             for zone, (nom, (classe, proba)) in zip(st.columns(2), resultats.items()):
                 with zone:
                     st.markdown(f"**{nom}**")
@@ -42,7 +42,7 @@ with simulation:
                     st.progress(proba)
             st.info("Même à 100 %, une estimation peut être fausse. Dans l’arbre, ce chiffre décrit les profils d’entraînement de la feuille.")
     else:
-        st.caption("Autres exemples du test · 35 ans et 20 000 $, ou 46 ans et 22 000 $.")
+        st.caption("Autres exemples du test · 35 ans et 20 000 \\$, ou 46 ans et 22 000 \\$.")
 
 with bilan:
     st.subheader("80 profils de test")
@@ -77,4 +77,4 @@ with regles:
     st.pyplot(fig)
     plt.close(fig)
     st.caption("samples = effectif. value = [non-achats, achats]. class = réponse majoritaire.")
-    st.write("À 28 ans et 123 000 $, suivez les conditions âge ≤ 44,5, salaire > 89 500 $ et âge > 26,5. La feuille contient 36 achats sur 41 profils.")
+    st.write("À 28 ans et 123 000 \\$, suivez les conditions âge ≤ 44,5, salaire > 89 500 \\$ et âge > 26,5. La feuille contient 36 achats sur 41 profils.")
