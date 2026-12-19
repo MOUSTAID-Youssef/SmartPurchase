@@ -6,7 +6,7 @@ Peut-on repérer les acheteurs à partir de l’âge et du salaire estimé ? Nou
 
 ## Avant la soutenance
 
-1. Décompresser l’archive entière. Ouvrir `documents/Revision_2_pages.pdf` et compléter les trois noms, le professeur et la date dans `presentation/SmartPurchase.pptx`. Après modification, réexporter les diapositives en PDF.
+1. Décompresser l’archive entière. Ouvrir `documents/Revision_2_pages.pdf` et vérifier les noms, le professeur et la date dans `presentation/SmartPurchase.pptx`. Après modification, réexporter les diapositives en PDF.
 2. Essayer l’application la veille avec Internet. Sous Windows, double-cliquer sur `Lancer_Windows.cmd` si la commande `python` est disponible. Le premier lancement crée un environnement .venv dans ce dossier et installe les quatre bibliothèques. Ensuite, le CSV local suffit.
 3. Ouvrir le notebook exécuté dans [Google Colab](https://colab.research.google.com/). Choisir **Fichier**, **Importer le notebook** puis sélectionner `notebooks/SmartPurchase.ipynb`. Les sorties enregistrées restent consultables. Pour les recalculer, choisir **Exécution**, puis **Tout exécuter**. Le notebook charge la copie publique si le CSV local manque. Si le réseau bloque GitHub, importer le CSV fourni sous son nom exact via le panneau Fichiers avant de relancer.
 4. Répéter avec les quatre pages du script oral. Pour une panne de réseau ou de Python, ouvrir `Demo_hors_ligne.html` par double-clic dans un navigateur. Cette version de secours présente les résultats déjà calculés sur 80 cas. Elle ne permet pas une nouvelle saisie.
@@ -29,9 +29,9 @@ Pour recalculer les deux CSV dans outputs sans ouvrir l’interface, lancer `.\.
 
 ## Démonstration
 
-Dans **Prédiction**, saisir les chiffres sans séparateur et cliquer sur **Comparer les prédictions**. Les bornes du train vont de 18 à 60 ans et de 15 000 à 150 000 unités. La probabilité affichée est toujours celle d’un achat.
+Dans **Prédiction**, saisir les chiffres sans séparateur et cliquer sur **Comparer les prédictions**. Les bornes du train vont de 18 à 60 ans et de 15 000 à 150 000 $ par an (hypothèse). La probabilité affichée est toujours celle d’un achat.
 
-| Index du CSV (départ à 0) | Âge | Salaire estimé | Régression | Arbre | Réalité |
+| Index du CSV (départ à 0) | Âge | Salaire annuel (USD) | Régression | Arbre | Réalité |
 |---|---:|---:|---:|---:|---|
 | 97 | 28 | 123 000 | 24,46 % | 87,80 % | Achat |
 | 209 | 46 | 22 000 | 25,79 % | 100,00 % | Non-achat |
@@ -43,14 +43,14 @@ Montrer l’onglet **Arbre**. Le deuxième exemple arrive dans une feuille qui c
 
 [Social Network Ads, copie de dsrscientist/dataset1](https://github.com/dsrscientist/dataset1/blob/master/Social_Network_Ads.csv) · [CSV brut](https://raw.githubusercontent.com/dsrscientist/dataset1/master/Social_Network_Ads.csv)
 
-La copie publique consultée le 15 décembre 2026 correspond octet par octet à `data/Social_Network_Ads.csv`. Empreinte SHA-256 de l’original dans l’archive `0904954f013068b32ce10606bb26ef45da020732cdd48d0f1d61f4bcc14b3742`. La méthode de collecte, l’auteur initial, le caractère réel ou simulé des observations, la devise et la période du salaire restent inconnus.
+La copie publique consultée le 15 décembre 2026 correspond octet par octet à `data/Social_Network_Ads.csv`. Empreinte SHA-256 de l’original dans l’archive `0904954f013068b32ce10606bb26ef45da020732cdd48d0f1d61f4bcc14b3742`. La méthode de collecte, l’auteur initial, le caractère réel ou simulé des observations, la devise et la période du salaire restent inconnus. Pour la démonstration, nous supposons des salaires annuels en USD, sans conversion ni changement des valeurs.
 
 | Champ | Sens et rôle |
 |---|---|
 | User ID | Identifiant utilisé pour examiner les doublons |
 | Gender | Genre indiqué dans le fichier, exclu du modèle |
 | Age | Âge en années, entrée 1 |
-| EstimatedSalary | Salaire estimé dans l’unité du fichier, entrée 2 |
+| EstimatedSalary | Salaire annuel estimé (USD, hypothèse), entrée 2 |
 | Purchased | Cible, 0 sans achat et 1 avec achat |
 
 Il y a 257 non-achats et 143 achats. Aucune valeur ne manque. Les 400 identifiants sont distincts. Les 33 répétitions du triplet âge, salaire et achat ne justifient aucune suppression. Les contrôles de cohérence de l’âge, du salaire et de la cible ne révèlent aucune anomalie. Aucun profil n’a été ajouté ni retiré.
