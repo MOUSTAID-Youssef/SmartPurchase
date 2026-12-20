@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Préparer l'environnement
-        run: python -m pip install -q -r requirements.txt nbclient ipykernel
+        run: python -m pip install -q -r requirements.txt nbformat
       - name: Entraîner et mesurer
         run: python train_model.py
       - name: Tester le notebook et l'application
