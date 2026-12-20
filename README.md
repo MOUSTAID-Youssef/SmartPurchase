@@ -90,7 +90,7 @@ python -m pip install nbclient ipykernel
 python tests/verifier.py
 ```
 
-Le test vérifie aussi le notebook **versionné dans GitHub**, pas le contenu en temps réel du Colab collaboratif. Les contrôles GitHub Actions sont disponibles dans [Actions](../../actions).
+Le test vérifie aussi le notebook **versionné dans GitHub**, pas le contenu en temps réel du Colab collaboratif. Les contrôles GitHub Actions sont disponibles dans [Actions](https://github.com/MOUSTAID-Youssef/SmartPurchase/actions).
 
 ## Reproduire le notebook du groupe sur Colab
 
