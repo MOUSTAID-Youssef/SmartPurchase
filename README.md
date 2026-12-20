@@ -1,62 +1,66 @@
-# SmartPurchase — Prédiction d'achat par Machine Learning
+# SmartPurchase
 
-**Projet académique · Bachelor Data & Intelligence Artificielle (DAIA), Temps Aménagé · EST Casablanca · 2026–2027**
+**Classification binaire pour la prédiction d'achat**  
+Bachelor Data & Intelligence Artificielle (DAIA) — EST Casablanca, 2026–2027
 
-SmartPurchase cherche à répondre à une question simple : **peut-on prédire si un client va acheter un produit à partir de son âge et de son salaire estimé ?** Nous comparons deux algorithmes de **classification binaire supervisée** : la régression logistique et l'arbre de décision.
+SmartPurchase étudie la prédiction d'une décision d'achat à partir de deux caractéristiques client : l'âge et le salaire estimé. Deux modèles supervisés sont évalués sur un même ensemble de test : **régression logistique** et **arbre de décision**.
 
-> **Pour le professeur — commencer ici :** [ouvrir le notebook Google Colab mis à jour par le groupe](https://colab.research.google.com/drive/1oYuMoGy0LVPUuPzlKYzyTQfn3JE1suW_). Le Colab est le notebook collaboratif actif. Le fichier `notebooks/SmartPurchase.ipynb` dans ce dépôt est une version reproductible plus ancienne : il ne doit **pas** être présenté comme une copie synchronisée des dernières modifications du Colab.
+## Projet
 
-## Parcours de découverte
-
-| Ressource | Utilité |
+| Ressource | Lien |
 |---|---|
-| [Notebook du groupe (Colab)](https://colab.research.google.com/drive/1oYuMoGy0LVPUuPzlKYzyTQfn3JE1suW_) | Analyse et entraînement, version collaborative actuelle |
-| [Application Streamlit](app.py) | Tester une prédiction et consulter les résultats |
-| [Entraînement Python](train_model.py) | Reproduire les modèles et leurs métriques |
-| [Dataset CSV](data/Social_Network_Ads.csv) | Les 400 observations utilisées |
-| [Notebook du dépôt](notebooks/SmartPurchase.ipynb) | Version reproductible archivée dans GitHub |
-| [Résultats](outputs/metriques.csv) | Métriques calculées sur le jeu de test |
-| [Tests](tests/verifier.py) | Contrôles de reproductibilité de la version GitHub |
+| Analyse expérimentale collaborative | [Notebook Google Colab](https://colab.research.google.com/drive/1oYuMoGy0LVPUuPzlKYzyTQfn3JE1suW_) |
+| Application interactive | [app.py](app.py) |
+| Pipeline d'entraînement reproductible | [train_model.py](train_model.py) |
+| Jeu de données | [Social_Network_Ads.csv](data/Social_Network_Ads.csv) |
+| Notebook versionné | [SmartPurchase.ipynb](notebooks/SmartPurchase.ipynb) |
+| Résultats | [metriques.csv](outputs/metriques.csv) |
+| Vérifications automatisées | [tests/verifier.py](tests/verifier.py) |
 
-## Données et problème
+**État des versions :** le notebook Colab contient les travaux collaboratifs les plus récents. Le notebook versionné dans ce dépôt correspond au pipeline reproductible du dépôt ; il n'est pas encore synchronisé avec les dernières éditions Colab.
 
-Le fichier **Social Network Ads** contient **400 clients** : **257 non-acheteurs (0)** et **143 acheteurs (1)**. Le projet utilise seulement deux variables explicatives :
+## Données
 
-- `Age` : âge du client ;
-- `EstimatedSalary` : salaire estimé ;
-- `Purchased` : cible à prédire, **0 = non-achat**, **1 = achat**.
+Jeu de données **Social Network Ads** : 400 observations, dont 257 non-achats et 143 achats.
 
-Les champs `User ID` et `Gender` sont présents dans le fichier d'origine mais exclus de la prédiction. Aucun champ n'est manquant et les 400 identifiants sont distincts. La provenance précise des observations, leur caractère réel ou simulé, ainsi que l'unité du salaire ne sont pas documentés. L'indication **« salaire annuel en USD »** utilisée dans la démonstration est une **hypothèse**, pas un fait garanti par la source.
+| Variable | Description | Utilisation |
+|---|---|---|
+| `Age` | Âge | Variable explicative |
+| `EstimatedSalary` | Salaire estimé | Variable explicative |
+| `Purchased` | Décision d'achat (0 ou 1) | Variable cible |
 
-Source du CSV fourni dans GitHub : [dsrscientist/dataset1 — Social_Network_Ads.csv](https://github.com/dsrscientist/dataset1/blob/master/Social_Network_Ads.csv). Le Colab collaboratif peut télécharger le jeu de données via KaggleHub.
+`User ID` et `Gender` sont exclus de la modélisation. Aucune valeur manquante n'a été observée. La provenance primaire des observations, la devise et la période du salaire ne sont pas documentées ; l'affichage annuel en USD dans l'application est une hypothèse de démonstration.
+
+**Sources :** [Social Network Ads — dépôt public](https://github.com/dsrscientist/dataset1/blob/master/Social_Network_Ads.csv) ; [jeu de données Kaggle utilisé dans Colab](https://www.kaggle.com/datasets/rakeshrau/social-network-ads).
 
 ## Méthodologie
 
-1. **Explorer et contrôler** les données : dimensions, valeurs manquantes, doublons, types et cohérence des valeurs.
-2. **Séparer les données** en **320 profils d'entraînement (80 %)** et **80 profils de test (20 %)**, avec stratification et `random_state=42`.
-3. **Standardiser** l'âge et le salaire pour la régression logistique, en ajustant le `StandardScaler` uniquement sur l'entraînement.
-4. **Entraîner deux modèles** : `LogisticRegression()` et `DecisionTreeClassifier(max_depth=3, random_state=42)`.
-5. **Prédire** les classes et les probabilités sur les mêmes 80 profils de test.
-6. **Évaluer** les résultats via la matrice de confusion, l'accuracy, la precision, le recall, la specificity et le F1-score.
+1. Analyse exploratoire et vérifications d'intégrité des données.
+2. Séparation stratifiée : 80 % entraînement (320 observations), 20 % test (80 observations) ; `random_state=42`.
+3. Standardisation des variables pour la régression logistique, ajustée uniquement sur l'ensemble d'entraînement.
+4. Entraînement d'une régression logistique et d'un arbre de décision de profondeur maximale 3.
+5. Évaluation sur le même ensemble de test : matrices de confusion, accuracy, precision, recall, specificity et F1-score.
 
-Les scores ci-dessous sont ceux de la **version Python reproductible du dépôt**. Le Colab collaboratif affiche Accuracy, Precision, Recall et Specificity ; ses résultats observés sur la même séparation correspondent à ces quatre métriques.
+## Résultats expérimentaux
 
-## Résultats sur 80 profils de test
+Les résultats suivants correspondent à l'implémentation Python versionnée dans le dépôt.
 
 | Indicateur | Régression logistique | Arbre de décision |
 |---|---:|---:|
-| **Accuracy** | 83,75 % | **88,75 %** |
-| **Precision** | **86,36 %** | 81,25 % |
-| **Recall** | 65,52 % | **89,66 %** |
-| **Specificity** | **94,12 %** | 88,24 % |
-| **F1-score** (script GitHub) | 74,51 % | **85,25 %** |
-| **VN / FP / FN / VP** | 48 / 3 / 10 / 19 | 45 / 6 / 3 / 26 |
+| Accuracy | 83,75 % | **88,75 %** |
+| Precision | **86,36 %** | 81,25 % |
+| Recall | 65,52 % | **89,66 %** |
+| Specificity | **94,12 %** | 88,24 % |
+| F1-score | 74,51 % | **85,25 %** |
+| Matrice (VN, FP, FN, VP) | (48, 3, 10, 19) | (45, 6, 3, 26) |
 
-**Conclusion :** pour retrouver davantage d'acheteurs potentiels, nous retenons **l'arbre de décision** : il identifie **26 acheteurs sur 29**, contre 19 pour la régression logistique. Il génère toutefois 6 faux positifs contre 3. Ce résultat dépend des 80 profils testés et **ne garantit pas** les performances sur de nouveaux clients.
+L'arbre de décision identifie 26 des 29 achats de l'ensemble de test, contre 19 pour la régression logistique, avec davantage de faux positifs (6 contre 3). Il est retenu pour sa meilleure sensibilité et son F1-score dans cette expérience.
 
-## Lancer l'application localement
+**Limites :** échantillon réduit, deux variables explicatives et une seule séparation entraînement/test. La généralisation nécessite une évaluation sur des observations indépendantes.
 
-**Prérequis :** Python 3.12 et une connexion Internet pour installer les dépendances lors du premier lancement.
+## Exécution
+
+**Environnement recommandé :** Python 3.12.
 
 ```bash
 git clone https://github.com/MOUSTAID-Youssef/SmartPurchase.git
@@ -64,51 +68,49 @@ cd SmartPurchase
 python -m venv .venv
 ```
 
-**Windows (PowerShell) :**
+Sous Windows (PowerShell) :
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-**macOS / Linux :** remplacer les deux occurrences de `.\.venv\Scripts\python.exe` par `.venv/bin/python` (créer l'environnement avec `python3 -m venv .venv` si nécessaire).
+Sous Linux / macOS, utiliser `.venv/bin/python` à la place de `.\.venv\Scripts\python.exe` (et `python3 -m venv .venv` selon l'installation).
 
-L'application s'ouvre généralement sur **http://localhost:8501**. Quatre onglets sont disponibles : **Prédiction**, **Résultats**, **Données** et **Arbre**.
+L'application Streamlit comporte quatre sections : **Prédiction**, **Résultats**, **Données** et **Arbre**. Une démonstration statique est également disponible dans [Demo_hors_ligne.html](Demo_hors_ligne.html).
 
-Pour une démonstration sans Python ni réseau, ouvrir `Demo_hors_ligne.html` ; cette page de secours présente les résultats enregistrés et n'entraîne pas de nouveau modèle.
-
-### Reproduire les résultats
+**Recalcul des modèles et des résultats :**
 
 ```bash
 python train_model.py
 ```
 
-Cette commande entraîne les deux modèles et écrit `outputs/metriques.csv` et `outputs/predictions_test.csv`. Pour contrôler la version GitHub avec les tests facultatifs :
+**Suite de vérification :**
 
 ```bash
 python -m pip install nbclient ipykernel
 python tests/verifier.py
 ```
 
-Le test vérifie aussi le notebook **versionné dans GitHub**, pas le contenu en temps réel du Colab collaboratif. Les contrôles GitHub Actions sont disponibles dans [Actions](https://github.com/MOUSTAID-Youssef/SmartPurchase/actions).
+L'intégration continue est disponible dans [GitHub Actions](https://github.com/MOUSTAID-Youssef/SmartPurchase/actions). Elle vérifie la version GitHub du notebook et du code, indépendamment du notebook Colab.
 
-## Reproduire le notebook du groupe sur Colab
+## Organisation
 
-1. Ouvrir [le Colab collaboratif](https://colab.research.google.com/drive/1oYuMoGy0LVPUuPzlKYzyTQfn3JE1suW_).
-2. Vérifier que les droits de partage permettent au professeur d'y accéder, idéalement en lecture seule.
-3. Choisir **Exécution → Tout exécuter** si un nouveau calcul est souhaité. Le Colab télécharge les données depuis KaggleHub et utilise notamment Pandas, Scikit-learn et Matplotlib.
-4. Si des modifications sont apportées après ce dépôt, exporter le notebook depuis **Fichier → Télécharger → Télécharger le fichier .ipynb** puis remplacer `notebooks/SmartPurchase.ipynb` via un commit GitHub **après avoir vérifié les dépendances et tests**. Les deux versions ne se synchronisent pas automatiquement.
+```text
+SmartPurchase/
+├── app.py
+├── train_model.py
+├── requirements.txt
+├── data/
+│   └── Social_Network_Ads.csv
+├── notebooks/
+│   └── SmartPurchase.ipynb
+├── outputs/
+│   ├── metriques.csv
+│   └── predictions_test.csv
+├── tests/
+│   └── verifier.py
+└── Demo_hors_ligne.html
+```
 
-**Remarque sur uv :** l'installation de `uv` figure dans le Colab du groupe, mais le code actuel installe seulement l'outil et n'en dépend pas pour entraîner les modèles. uv n'est donc pas requis pour lancer l'application de ce dépôt.
-
-## Limites et transparence
-
-- Seulement deux variables explicatives et un jeu de données de taille modeste.
-- Une unique séparation entraînement/test ; résultats à confirmer par d'autres validations ou données indépendantes.
-- La période et la devise du salaire ne sont pas certifiées.
-- Le dépôt ne fournit pas d'API de prédiction en ligne : l'interface est une démonstration Streamlit et le HTML est une solution hors ligne de secours.
-- **L'accès au notebook Colab nécessite que son partage Google Drive soit autorisé pour le professeur.**
-
----
-
-**Travail de groupe — EST Casablanca, DAIA TA (2026–2027).** Projet préparé et présenté par les membres du groupe SmartPurchase.
+**Projet de groupe — EST Casablanca, Bachelor DAIA TA.**
