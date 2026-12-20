@@ -13,11 +13,11 @@ SmartPurchase étudie la prédiction d'une décision d'achat à partir de deux c
 | Application interactive | [app.py](app.py) |
 | Pipeline d'entraînement reproductible | [train_model.py](train_model.py) |
 | Jeu de données | [Social_Network_Ads.csv](data/Social_Network_Ads.csv) |
-| Notebook versionné | [SmartPurchase.ipynb](notebooks/SmartPurchase.ipynb) |
+| Notebook versionné | [Copy_of_My_SmartPurchase.ipynb](notebooks/Copy_of_My_SmartPurchase.ipynb) |
 | Résultats | [metriques.csv](outputs/metriques.csv) |
 | Vérifications automatisées | [tests/verifier.py](tests/verifier.py) |
 
-**État des versions :** le notebook Colab contient les travaux collaboratifs les plus récents. Le notebook versionné dans ce dépôt correspond au pipeline reproductible du dépôt ; il n'est pas encore synchronisé avec les dernières éditions Colab.
+**Notebook du groupe :** le fichier `notebooks/Copy_of_My_SmartPurchase.ipynb` a été importé depuis Colab le 20 décembre 2026. Une correction de l'ordre d'exécution des cellules a été appliquée dans la version GitHub. Le fichier `notebooks/SmartPurchase.ipynb` demeure une version antérieure du pipeline, utilisée par la suite de tests automatisés.
 
 ## Données
 
@@ -92,7 +92,7 @@ python -m pip install nbclient ipykernel
 python tests/verifier.py
 ```
 
-L'intégration continue est disponible dans [GitHub Actions](https://github.com/MOUSTAID-Youssef/SmartPurchase/actions). Elle vérifie la version GitHub du notebook et du code, indépendamment du notebook Colab.
+L'intégration continue est disponible dans [GitHub Actions](https://github.com/MOUSTAID-Youssef/SmartPurchase/actions). Elle vérifie le pipeline Python et le notebook historique `notebooks/SmartPurchase.ipynb` ; ce contrôle ne constitue pas une validation du nouveau notebook.
 
 ## Organisation
 
@@ -104,6 +104,7 @@ SmartPurchase/
 ├── data/
 │   └── Social_Network_Ads.csv
 ├── notebooks/
+│   ├── Copy_of_My_SmartPurchase.ipynb
 │   └── SmartPurchase.ipynb
 ├── outputs/
 │   ├── metriques.csv
